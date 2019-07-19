@@ -13,7 +13,8 @@ cp -r tiger juno
 #run
 
 cd ../exps/mom6_solo_global_ALE_z/
+mkdir RESTART
 
-salloc -A gfdlport -M juno --time=5 --nodes=2
+salloc -A gfdlport -M juno --time=30 --nodes=2
 
 srun -n 36 ../../builds/build/juno-intel18/ocean_only/prod/MOM6 |& tee stdout
