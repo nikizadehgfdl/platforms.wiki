@@ -1,6 +1,7 @@
 # How to install nvhpc via Spack on a cloud resource
+This is the process I followed to install Nvidia's nvhpc package on an AWS cloud platform.
 
-Use /contrib for spack. Do not use $HOME as it is wiped out every time the cloud resource is booted up
+Use /contrib for installing spack and packages. Do not use $HOME as it is wiped out every time the cloud resource is booted up
 ```
 cd /contrib/$USER  
 
