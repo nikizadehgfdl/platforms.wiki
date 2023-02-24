@@ -1,41 +1,57 @@
-cd /contrib/nikizadeh
+# How to install nvhpc via Spack on a cloud resource
+
+#### Use /contrib. Do not use $HOME as it is wiped out every time the cloud resource is booted up
+cd /contrib/$USER  #do not use $HOME as it is wiped out every time the cloud resource is booted up
+
 git clone --depth=100 --branch=releases/v0.19 https://github.com/spack/spack.git
-. spack/share/spack/setup-env.sh
+
+. /contrib/$USER/spack/share/spack/setup-env.sh
+
+export SPACK_USER_CONFIG_PATH=/contrib/Niki.Zadeh/.spack
+
+spack compiler find
 
 spack compiler list
+
 ``  ==> Available compilers``
   ``-- intel centos7-any --------------------------------------------``
   ``intel@2022.1.2  intel@2021.3.0  intel@2020.2  intel@2020  intel@19.0.5.281  intel@18.0.5.274``
 
-spack compiler find
+#### As you see it did not find gcc compiler eventhough the modules exists (probably due to a name mismatch between module "gnu" and compiler "gcc") . 
 
-_  did not find gcc_
-_So we add gcc/9.2.0 manually_
-
-module load gcc/9.2.0 
+#### So we have to add it manually.
 
 spack config edit compilers
 
-_  Added_
-  _- compiler:_
-    _spec: gcc@9.2.0_
-    _paths:_
-      _cc: gcc_
-      _cxx: g++_
-      _f77: gfortran_
-      _fc: gfortran_
-    _flags: {}_
-    _operating_system: centos7_
-    _target: any_
-    _modules: _
-    _- gnu/9.2.0_
-    _environment: {}_
-    _extra_rpaths: []_
+### This brings up a vi editor. Append the following to the end:
+```
+- compiler:
+    spec: gcc@9.2.0
+    paths:
+      cc: gcc
+      cxx: g++
+      f77: gfortran
+      fc: gfortran
+    flags: {}
+    operating_system: centos7
+    target: any
+    modules: 
+     - gnu/9.2.0
+    environment: {}
+    extra_rpaths: []
+```
+#### Now gcc is listed
+
 spack compiler list
+
 `==> Available compilers`
 `-- gcc centos7-any ----------------------------------------------`
 `gcc@9.2.0`
 `-- intel centos7-any --------------------------------------------`
 `intel@2022.1.2  intel@2021.3.0  intel@2020.2  intel@2020  intel@19.0.5.281  intel@18.0.5.274`
 
-spack install nvhpc
+#### Load the gnu module.
+module load gnu/9.2.0 
+
+#### Install nvhpcs. It might take up to one hour. 
+spack install nvhpc%gcc@9.2.0
