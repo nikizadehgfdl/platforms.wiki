@@ -135,3 +135,8 @@ So, now we should be able to use the nvhpc compiler, right?
 [Niki.Zadeh@cadiscretionarygpu-8 Niki.Zadeh]$ \rm a.out; nvcc hello.c;./a.out 
 Hello, World!
 ```
+
+```
+nvaccelinfo 
+
+```
