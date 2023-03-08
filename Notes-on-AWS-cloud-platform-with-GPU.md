@@ -1,3 +1,13 @@
+```
+ls /contrib/Niki.Zadeh/spack/var/spack/environments/myproject/.spack-env/view/Linux_x86_64/22.9/comm_libs/mpi/bin/
+env.sh  mpiCC    mpif77   mpirun      ompi_info    ompi-submit   ortecc      orte-dvm   orterun      orte-top  oshmem_info  shmemfort
+mpic++  mpicxx   mpif90   ompi-clean  ompi-ps      ompi-top      orte-clean  orte-info  orte-server  oshcc     oshrun       shmemrun
+mpicc   mpiexec  mpifort  ompi-dvm    ompi-server  opal_wrapper  orted       orte-ps    orte-submit  oshfort   shmemcc
+
+
+```
+
+
 First log into the compute node that has GPU attached
 ```
 [Niki.Zadeh@cadiscretionarygpu-11 ~]$
