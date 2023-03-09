@@ -140,3 +140,99 @@ Hello, World!
 nvaccelinfo 
 
 ```
+
+# Install process
+
+```
+$ spack install nvhpc@22.7
+
+#Installed successfully but not found
+$ spack install hdf5%nvhpc@22.7
+==> Error: No compilers with spec nvhpc@22.7 found
+Run 'spack compiler find' to add compilers or 'spack compilers' to see which compilers are already recognized by spack.
+
+#Make Spack find the new compiler
+$ spack compiler find /local2/home/spack/opt/spack/linux-rhel7-cascadelake/gcc-11.2.0/nvhpc-22.7-c2rjyxdd7fix4ba2v63lmu2eqk6fitpv/Linux_x86_64/22.7/compilers/bin/
+==> Added 1 new compiler to /home/nnz/.spack/linux/compilers.yaml
+    nvhpc@22.7
+==> Compilers are defined in the following files:
+    /home/nnz/.spack/linux/compilers.yaml
+Niki.Zadeh: ~ $ spack compiler list
+==> Available compilers
+-- gcc rhel7-x86_64 ---------------------------------------------
+gcc@11.2.0  gcc@4.8.5  gcc@4.4.7
+
+-- nvhpc rhel7-x86_64 -------------------------------------------
+nvhpc@22.11  nvhpc@22.7
+
+$ spack install hdf5%nvhpc@22.7
+#worked
+
+$ spack install netcdf-c%nvhpc@22.7
+#worked after one hang
+
+$ spack find
+-- linux-rhel7-cascadelake / gcc@11.2.0 -------------------------
+autoconf@2.69                       expat@2.4.8      libfabric@1.16.1   libxml2@2.10.1  perl@5.36.0     util-linux-uuid@2.38.1
+automake@1.16.5                     findutils@4.9.0  libffi@3.4.2       m4@1.4.19       pigz@2.7        util-macros@1.19.3
+berkeley-db@18.1.40                 gdbm@1.23        libiconv@1.16      mpich@4.0.2     pkgconf@1.8.0   xz@5.2.7
+bzip2@1.0.8                         gettext@0.21.1   libmd@1.0.4        ncurses@6.3     python@3.10.8   yaksa@0.2
+ca-certificates-mozilla@2022-10-11  hdf5@1.12.2      libpciaccess@0.16  netcdf-c@4.9.0  readline@8.1.2  zlib@1.2.13
+cmake@3.24.3                        hwloc@2.8.0      libsigsegv@2.13    nvhpc@22.7      sqlite@3.39.4   zstd@1.5.2
+diffutils@3.8                       libbsd@0.11.5    libtool@2.4.7      openssl@1.1.1s  tar@1.34
+
+-- linux-rhel7-cascadelake / nvhpc@22.7 -------------------------
+berkeley-db@18.1.40                 diffutils@3.7  libedit@3.1-20210216  libtool@2.4.7  netcdf-c@4.9.0  readline@8.1.2      zstd@1.5.2
+bzip2@1.0.8                         gdbm@1.23      libiconv@1.16         m4@1.4.19      pigz@2.7        util-macros@1.19.3
+ca-certificates-mozilla@2022-10-11  hdf5@1.12.2    libsigsegv@2.13       ncurses@6.3    pkgconf@1.8.0   zlib@1.2.13
+
+-- linux-rhel7-cascadelake / nvhpc@22.11 ------------------------
+hdf5@1.12.2  netcdf-fortran@4.6.0  pkgconf@1.8.0
+
+-- linux-rhel7-haswell / gcc@4.8.5 ------------------------------
+berkeley-db@18.1.40                 findutils@4.9.0   libiconv@1.16    nvhpc@22.9          xz@5.2.7
+ca-certificates-mozilla@2022-10-11  libfabric@1.16.1  libmd@1.0.4      pkgconf@1.8.0       zlib@1.2.13
+diffutils@3.8                       libffi@3.4.2      libsigsegv@2.13  util-macros@1.19.3  zstd@1.5.2
+==> 78 installed packages
+
+$ spack env create nvhpc227
+==> Created environment 'nvhpc227' in /local2/home/spack/var/spack/environments/nvhpc227
+==> You can activate this environment with:
+==>   spack env activate nvhpc227
+$ spack env activate nvhpc227
+$ spack find
+==> In environment nvhpc227
+==> No root specs
+==> 0 installed packages
+$ spack add nvhpc@22.7
+==> Adding nvhpc@22.7 to environment nvhpc227
+$ spack install
+==> Concretized nvhpc@22.7
+[+]  c2rjyxd  nvhpc@22.7%gcc@11.2.0+blas+lapack~mpi build_system=generic install_type=single arch=linux-rhel7-cascadelake
+
+==> Installing environment nvhpc227
+==> All of the packages are already installed
+==> Updating view at /local2/home/spack/var/spack/environments/nvhpc227/.spack-env/view
+ $ spack find
+==> In environment nvhpc227
+==> Root specs
+nvhpc@22.7
+
+==> Installed packages
+-- linux-rhel7-cascadelake / gcc@11.2.0 -------------------------
+nvhpc@22.7
+==> 1 installed package
+$ which nvfortran
+Not found
+
+$ despacktivate
+$ spack env activate nvhpc227
+
+$ which nvfortran
+/local2/home/spack/var/spack/environments/nvhpc227/.spack-env/view/Linux_x86_64/22.7/compilers/bin/nvfortran
+
+
+
+```
+
+
