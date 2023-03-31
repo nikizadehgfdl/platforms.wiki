@@ -1,3 +1,46 @@
+### COBALT update_from_source and vertdiff tree
+
+```
+call update_ocean_model  !coupler call
+  
+     call MOM_generic_tracer_fluxes_accumulate
+  
+     call step_MOM
+     
+          call step_MOM_dynamics  
+
+          call step_MOM_tracer_dyn  ! Do advective transport and lateral tracer mixing.
+               call advect_tracer
+               call tracer_hordiff
+               call update_segment_tracer_reservoirs
+               call step_forward_MEKE
+
+          call [step_MOM_thermo](https://github.com/mom-ocean/MOM6/blob/main/src/core/MOM.F90#L883)      ! MOM_step_thermo orchestrates the thermodynamic time stepping and vertical remapping, via calls to diabatic (or adiabatic) and ALE_regrid.
+
+               call [diabatic](https://github.com/mom-ocean/MOM6/blob/main/src/core/MOM.F90#L1486) !imposes the diapycnal mass fluxes and the  accompanying diapycnal advection of momentum and tracers.
+                    call diabatic_ALE
+                         call applyBoundaryFluxesInOut
+                         call energetic_PBL
+                         call tracer_vertdiff_Eulerian(T&S)
+
+                         call [call_tracer_column_fns](https://github.com/mom-ocean/MOM6/blob/main/src/parameterizations/vertical/MOM_diabatic_driver.F90#L1573)
+
+                              call [MOM_generic_tracer_column_physics](https://github.com/mom-ocean/MOM6/blob/main/src/tracer/MOM_tracer_flow_control.F90#L504)
+                                   runoff_tracer_flux_array=trunoff_array*fluxes%lrunoff !Add contribution of river to surface flux
+                                   call [generic_tracer_source](https://github.com/mom-ocean/MOM6/blob/main/src/tracer/MOM_generic_tracer.F90#L513)
+                                        **call generic_COBALT_update_from_source**
+                                   call applyTracerBoundaryFluxesInOut
+                                   **call generic_tracer_vertdiff_G**
+                                   call generic_tracer_update_from_bottom
+              call ALE_regrid
+              call ALE_remap_tracers
+              call ALE_remap_velocities
+              call adiabatic
+                   call [call_tracer_column_fns(h, h, zeros, zeros, fluxes, zeros(:,:,1), dt, G, GV, US, tv, &
+                              CS%optics, CS%tracer_flow_CSp, CS%debug) ](https://github.com/mom-ocean/MOM6/blob/main/src/parameterizations/vertical/MOM_diabatic_driver.F90#L2627)   !What does this do?
+```
+
+### OBC call stack
 
 ```
 open_boundary_register_restarts() 
@@ -48,43 +91,4 @@ step_MOM_tracer_dyn()
                Tr(m)%tres(IsdB) = (1.0/fac1)*(Tr(m)%tres(IsdB) +u_L_out*Tr(m)%t(IsdB) - u_L_in*OBC%tres_x(IsdB))) !mod2, repro
                OBC%tres_x(IsdB)= Tr(m)%tres(IsdB)
                OBC%tres_y(JsdB)= Tr(m)%tres(JsdB)
-```
-```
-coupler call update_ocean_model
- 
-     call MOM_generic_tracer_fluxes_accumulate
-
-     call step_MOM
-
-          call step_MOM_dynamics
-
-          call step_MOM_tracer_dyn  ! Do advective transport and lateral tracer mixing.
-               call advect_tracer
-               call tracer_hordiff
-               call update_segment_tracer_reservoirs
-               call step_forward_MEKE
-
-          call [step_MOM_thermo](https://github.com/mom-ocean/MOM6/blob/main/src/core/MOM.F90#L883)      ! MOM_step_thermo orchestrates the thermodynamic time stepping and vertical remapping, via calls to diabatic (or adiabatic) and ALE_regrid.
-
-               call [diabatic](https://github.com/mom-ocean/MOM6/blob/main/src/core/MOM.F90#L1486) !imposes the diapycnal mass fluxes and the  accompanying diapycnal advection of momentum and tracers.
-                    call diabatic_ALE
-                         call applyBoundaryFluxesInOut
-                         call energetic_PBL
-                         call tracer_vertdiff_Eulerian(T&S)
-
-                         call [call_tracer_column_fns](https://github.com/mom-ocean/MOM6/blob/main/src/parameterizations/vertical/MOM_diabatic_driver.F90#L1573)
-
-                              call [MOM_generic_tracer_column_physics](https://github.com/mom-ocean/MOM6/blob/main/src/tracer/MOM_tracer_flow_control.F90#L504)
-                                   runoff_tracer_flux_array=trunoff_array*fluxes%lrunoff !Add contribution of river to surface flux
-                                   call [generic_tracer_source](https://github.com/mom-ocean/MOM6/blob/main/src/tracer/MOM_generic_tracer.F90#L513)
-                                        call generic_COBALT_update_from_source
-                                   call applyTracerBoundaryFluxesInOut
-                                   call generic_tracer_vertdiff_G
-                                   call generic_tracer_update_from_bottom
-              call ALE_regrid
-              call ALE_remap_tracers
-              call ALE_remap_velocities
-              call adiabatic
-                   call [call_tracer_column_fns(h, h, zeros, zeros, fluxes, zeros(:,:,1), dt, G, GV, US, tv, &
-                              CS%optics, CS%tracer_flow_CSp, CS%debug) ](https://github.com/mom-ocean/MOM6/blob/main/src/parameterizations/vertical/MOM_diabatic_driver.F90#L2627)   !What does this do?
 ```
